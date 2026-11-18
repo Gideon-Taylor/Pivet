@@ -1,0 +1,35 @@
+From bbece4ffecf93ecdafdcd932f7190dd75c830e16 Mon Sep 17 00:00:00 2001
+From: Christopher Shipley <christopher_shipley@gideontaylor.com>
+Date: Wed, 18 Nov 2026 12:04:27 -0500
+Subject: [PATCH 2/2] schannel: include the SSPI status in handshake errors
+
+InitializeSecurityContext returns its status rather than setting the
+thread's last error, so reporting a failed handshake as GIT_ERROR_OS
+produced "could not initialize security context: " with an empty
+system message, which gives the user nothing to go on. Report it as
+GIT_ERROR_SSL with the SECURITY_STATUS value instead.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/libgit2/streams/schannel.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/libgit2/streams/schannel.c b/src/libgit2/streams/schannel.c
+index 13997975..f3ce43e7 100644
+--- a/src/libgit2/streams/schannel.c
++++ b/src/libgit2/streams/schannel.c
+@@ -171,8 +171,9 @@ static int connect_context(schannel_stream *st)
+ 			client_cert_requested = true;
+ 			context_flags |= ISC_REQ_USE_SUPPLIED_CREDS;
+ 		} else {
+-			git_error_set(GIT_ERROR_OS,
+-				"could not initialize security context");
++			git_error_set(GIT_ERROR_SSL,
++				"could not initialize security context: 0x%08lx",
++				(unsigned long)status);
+ 			error = -1;
+ 			break;
+ 		}
+-- 
+2.50.1.windows.1
+
