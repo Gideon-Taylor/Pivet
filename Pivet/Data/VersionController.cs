@@ -267,6 +267,8 @@ namespace Pivet.Data
                 return false;
             }
 
+            Commit tipBefore = _repository.Head.Tip;
+
             double total = 0;
             if (config.CommitByOprid)
             {
@@ -403,6 +405,15 @@ namespace Pivet.Data
                 Signature author = new Signature("PIVET", "PIVET", DateTime.Now);
                 Signature committer = author;
                 Commit commit = CommitIfChanged("Deleted Objects", author, committer);
+            }
+
+            /* Nothing was committed above, so the extract matches the last commit. Record the run with an empty
+             * commit if the job asks for it. */
+            if (config.CommitUnchangedRuns && tipBefore != null && _repository.Head.Tip.Id == tipBefore.Id)
+            {
+                Signature author = new Signature("PIVET", "PIVET", DateTime.Now);
+                _repository.Commit("Extract taken, no changes", author, author, new CommitOptions { AllowEmptyCommit = true });
+                Logger.Write("No changes since the last extract; made an empty commit to record this run.");
             }
 
             /* We have commited all changes, time to push if setup with a URL */

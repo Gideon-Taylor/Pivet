@@ -192,6 +192,11 @@ namespace Pivet
         [JsonIgnore]
         public int FileLossLimit => MaxFileLossPercent ?? 50;
 
+        /* When a run finds nothing new, make an empty commit anyway, so the date of the branch's last commit
+         * is the date of the last run. Default false: such a run leaves no trace. */
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool CommitUnchangedRuns = false;
+
         [JsonIgnore]
         public string Password
         {
