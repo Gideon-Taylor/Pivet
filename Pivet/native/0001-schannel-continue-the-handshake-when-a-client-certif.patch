@@ -1,0 +1,61 @@
+From aa0e5f2a32ae2b39dc614358a023657b7fbd2762 Mon Sep 17 00:00:00 2001
+From: Christopher Shipley <christopher_shipley@gideontaylor.com>
+Date: Wed, 18 Nov 2026 12:04:14 -0500
+Subject: [PATCH 1/2] schannel: continue the handshake when a client
+ certificate is requested
+
+When a server sends a TLS CertificateRequest (for example one that
+accepts, but does not require, a client certificate), Schannel's
+InitializeSecurityContext returns SEC_I_INCOMPLETE_CREDENTIALS because
+we acquire credentials with SCH_CRED_NO_DEFAULT_CREDS and supply no
+certificate. The handshake loop treated that as a fatal error, so
+every connection to such a server failed with "could not initialize
+security context", while git (curl's Schannel backend) and libgit2's
+WinHTTP transport connect fine.
+
+We don't support client certificates, so do what curl does: retry
+once with ISC_REQ_USE_SUPPLIED_CREDS, which tells Schannel to continue
+with the credentials it has, that is, to send an empty Certificate
+message. Servers that only request a certificate carry on; servers
+that require one fail the handshake as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/libgit2/streams/schannel.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/src/libgit2/streams/schannel.c b/src/libgit2/streams/schannel.c
+index f0961581..13997975 100644
+--- a/src/libgit2/streams/schannel.c
++++ b/src/libgit2/streams/schannel.c
+@@ -65,6 +65,7 @@ static int connect_context(schannel_stream *st)
+ 	SCHANNEL_CRED cred = { 0 };
+ 	SECURITY_STATUS status = SEC_E_INTERNAL_ERROR;
+ 	DWORD context_flags;
++	bool client_cert_requested = false;
+ 	static size_t MAX_RETRIES = 1024;
+ 	size_t retries;
+ 	ssize_t read_len;
+@@ -156,6 +157,19 @@ static int connect_context(schannel_stream *st)
+ 			GIT_ASSERT((size_t)read_len <=
+ 				st->ciphertext_in.asize - st->ciphertext_in.size);
+ 			st->ciphertext_in.size += read_len;
++		} else if (status == SEC_I_INCOMPLETE_CREDENTIALS &&
++		           !client_cert_requested) {
++			/*
++			 * The server has asked for a client certificate. We
++			 * don't support client certificates, so continue the
++			 * handshake without one: servers that only request a
++			 * certificate (rather than require one) will carry on,
++			 * and servers that require one will fail the handshake.
++			 * Schannel has not consumed the input, so just call
++			 * InitializeSecurityContext again with the same data.
++			 */
++			client_cert_requested = true;
++			context_flags |= ISC_REQ_USE_SUPPLIED_CREDS;
+ 		} else {
+ 			git_error_set(GIT_ERROR_OS,
+ 				"could not initialize security context");
+-- 
+2.50.1.windows.1
+

@@ -32,4 +32,28 @@
     </Reference>
   </ItemGroup>
 
+  <!--
+    Windows x64: replace the libgit2 from LibGit2Sharp.NativeBinaries with native\win-x64\git2-a2bde63.dll,
+    the same libgit2 (a2bde63, v1.7.1) built with a fix that lets its Schannel TLS stream connect to
+    HTTPS servers that send an optional client-certificate request. See native\README.md.
+    The file name is compiled into LibGit2Sharp, so this only applies while the package's libgit2 is a2bde63.
+  -->
+  <PropertyGroup>
+    <PatchedLibgit2>$(MSBuildThisFileDirectory)native\win-x64\git2-a2bde63.dll</PatchedLibgit2>
+  </PropertyGroup>
+
+  <Target Name="WarnPatchedLibgit2Stale" BeforeTargets="Build" Condition="'$(libgit2_filename)' != '' And '$(libgit2_filename)' != 'git2-a2bde63'">
+    <Warning Text="LibGit2Sharp now uses $(libgit2_filename), not git2-a2bde63: native\win-x64\git2-a2bde63.dll is no longer used. Rebuild the patched libgit2 for the new version (native\README.md) or drop it if the new version has the fix." />
+  </Target>
+
+  <Target Name="UsePatchedLibgit2OnBuild" AfterTargets="Build" Condition="'$(libgit2_filename)' == 'git2-a2bde63'">
+    <Copy Condition="Exists('$(OutDir)git2-a2bde63.dll')" SourceFiles="$(PatchedLibgit2)" DestinationFolder="$(OutDir)" />
+    <Copy Condition="Exists('$(OutDir)runtimes\win-x64\native\git2-a2bde63.dll')" SourceFiles="$(PatchedLibgit2)" DestinationFolder="$(OutDir)runtimes\win-x64\native\" />
+  </Target>
+
+  <Target Name="UsePatchedLibgit2OnPublish" AfterTargets="Publish" Condition="'$(libgit2_filename)' == 'git2-a2bde63'">
+    <Copy Condition="Exists('$(PublishDir)git2-a2bde63.dll')" SourceFiles="$(PatchedLibgit2)" DestinationFolder="$(PublishDir)" />
+    <Copy Condition="Exists('$(PublishDir)runtimes\win-x64\native\git2-a2bde63.dll')" SourceFiles="$(PatchedLibgit2)" DestinationFolder="$(PublishDir)runtimes\win-x64\native\" />
+  </Target>
+
 </Project>
