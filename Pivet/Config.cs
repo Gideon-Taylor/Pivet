@@ -183,6 +183,20 @@ namespace Pivet
         [JsonIgnore]
         public string PushRef => UsesBranch ? "refs/heads/" + Branch.Trim() : "refs/heads/master";
 
+        /* Stop before committing when the extract has lost more than this percentage of the files in the
+         * last commit. A run that fails or skips a data processor would otherwise delete them from the
+         * repository. Default 50; 100 turns the check off. */
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public int? MaxFileLossPercent;
+
+        [JsonIgnore]
+        public int FileLossLimit => MaxFileLossPercent ?? 50;
+
+        /* When a run finds nothing new, make an empty commit anyway, so the date of the branch's last commit
+         * is the date of the last run. Default false: such a run leaves no trace. */
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool CommitUnchangedRuns = false;
+
         [JsonIgnore]
         public string Password
         {
