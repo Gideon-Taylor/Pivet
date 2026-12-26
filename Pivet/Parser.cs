@@ -1172,10 +1172,7 @@ namespace PeopleCodeLib.Decoder
                         WritePadding();
                         break;
                     case 102:
-                        while (OutputText[OutputText.Length - 1] == ' ')
-                        {
-                            OutputText.Length--;
-                        }
+                        WriteNewLineBeforeBlockEnd();
                         nIndent--;
                         WritePadding();
                         Write("catch");
