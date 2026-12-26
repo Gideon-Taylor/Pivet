@@ -26,12 +26,14 @@ namespace Pivet.Data
         List<string> _prefixes;
         List<RawDataEntry> _entries;
         Dictionary<RawDataEntry,List<RawDataItem>> _selectedItems;
-        public int LoadItems(OracleConnection conn, FilterConfig filters)
+        private string _jobName;
+        public int LoadItems(JobConfig job, OracleConnection conn, FilterConfig filters)
         {
             _conn = conn;
             _prefixes = filters.Prefixes;
             _entries = filters.RawData;
 
+            _jobName = job.Name;
             _selectedItems = GetItems();
 
             return _selectedItems.Sum(k => k.Value.Count);
@@ -253,11 +255,14 @@ namespace Pivet.Data
 
                 if (_item.ExtraCriteria != null)
                 {
+                    /* Lets allow job name here */
+                    var extraCriteria = _item.ExtraCriteria.Replace("{JOB_NAME}", _jobName);
+
                     if (likeString.Length > 0) {
-                        likeString += $" AND {_item.ExtraCriteria}";
+                        likeString += $" AND {extraCriteria}";
                     } else
                     {
-                        likeString = $" WHERE {_item.ExtraCriteria}";
+                        likeString = $" WHERE {extraCriteria}";
                     }
                 }
                 

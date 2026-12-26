@@ -86,7 +86,7 @@ namespace Pivet.Data
                     }
                     Processors.Add(processor);
                     //int itemCount = processor.LoadItems(_conn, config.Filters, config.ModifyThreshold,versionState);
-                    int itemCount = processor.LoadItems(_conn, profile.Filters);
+                    int itemCount = processor.LoadItems(job, _conn, profile.Filters);
                     Logger.Write("Found " + itemCount + " " + provider + " Definitions");
                 }
             }
@@ -183,7 +183,7 @@ namespace Pivet.Data
 
             // Create RawDataProcessor and run test
             var rawDataProcessor = new RawDataProcessor();
-            rawDataProcessor.LoadItems(_conn, profile.Filters);
+            rawDataProcessor.LoadItems(job, _conn, profile.Filters);
             
             // Use current directory for output
             string outputPath = Directory.GetCurrentDirectory();

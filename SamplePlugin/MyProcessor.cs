@@ -13,7 +13,7 @@ namespace SamplePlugin
 
         public event ProgressHandler ProgressChanged;
 
-        public int LoadItems(OracleConnection conn, FilterConfig filters)
+        public int LoadItems(JobConfig job, OracleConnection conn, FilterConfig filters)
         {
             throw new NotImplementedException();
         }

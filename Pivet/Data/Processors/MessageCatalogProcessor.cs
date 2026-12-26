@@ -19,7 +19,7 @@ namespace Pivet.Data.Processors
 
         public event ProgressHandler ProgressChanged;
 
-        public int LoadItems(OracleConnection conn, FilterConfig filters)
+        public int LoadItems(JobConfig job, OracleConnection conn, FilterConfig filters)
         {
             _conn = conn;
 

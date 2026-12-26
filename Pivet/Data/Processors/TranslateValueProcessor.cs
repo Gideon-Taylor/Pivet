@@ -17,7 +17,7 @@ namespace Pivet.Data.Processors
         public string ProcessorID => "TranslateValueProcessor";
         public event ProgressHandler ProgressChanged;
 
-        public int LoadItems(OracleConnection conn, FilterConfig filters)
+        public int LoadItems(JobConfig job, OracleConnection conn, FilterConfig filters)
         {
             _conn = conn;
             using (var itemLoad = new OracleCommand())

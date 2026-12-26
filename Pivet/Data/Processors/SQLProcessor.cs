@@ -17,7 +17,7 @@ namespace Pivet.Data.Processors
         OracleConnection _conn;
         List<SQLItem> _items = new List<SQLItem>();
 
-        public int LoadItems(OracleConnection conn, FilterConfig filters)
+        public int LoadItems(JobConfig job, OracleConnection conn, FilterConfig filters)
         {
             _conn = conn;
             using (var itemLoad = new OracleCommand())

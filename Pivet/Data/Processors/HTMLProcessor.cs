@@ -20,7 +20,7 @@ namespace Pivet.Data.Processors
         public event ProgressHandler ProgressChanged;
 
         //public int LoadItems(OracleConnection conn, FilterConfig filters, int modifyThreshold, VersionState versionState)
-        public int LoadItems(OracleConnection conn, FilterConfig filters)
+        public int LoadItems(JobConfig job, OracleConnection conn, FilterConfig filters)
         {
             //TODO: Store version and load last checked version
             _conn = conn;

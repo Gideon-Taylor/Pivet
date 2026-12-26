@@ -28,7 +28,7 @@ namespace Pivet.Data.Processors
         OracleConnection _conn;
 
         List<ContentReference> SelectedCREFs = new List<ContentReference>();
-        public int LoadItems(OracleConnection conn, FilterConfig filters)
+        public int LoadItems(JobConfig job, OracleConnection conn, FilterConfig filters)
         {
             _conn = conn;
 

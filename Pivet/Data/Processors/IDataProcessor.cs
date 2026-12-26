@@ -28,8 +28,9 @@ namespace Pivet.Data
     public interface IDataProcessor
     {
         //int LoadItems(OracleConnection conn, FilterConfig filters, int modifyThreshold, VersionState versionState);
-        int LoadItems(OracleConnection conn, FilterConfig filters);
+        int LoadItems(JobConfig job, OracleConnection conn, FilterConfig filters);
         void ProcessDeletes(string rootFolder);
+
         List<ChangedItem> SaveToDisk(string rootFolder);
 
         event ProgressHandler ProgressChanged;
@@ -37,5 +38,7 @@ namespace Pivet.Data
         string ItemName { get; }
 
         string ProcessorID { get; }
+
+        
     }
 }
